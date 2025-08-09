@@ -1,0 +1,55 @@
+// Règles Firestore permissives pour le développement
+// À ajouter dans la console Firebase > Firestore Database > Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Règles pour la collection suppliers
+    match /suppliers/{document} {
+      // Permettre la lecture et l'écriture pour tous (développement uniquement)
+      allow read, write: if true;
+    }
+    
+    // Règles pour la collection products
+    match /products/{document} {
+      allow read, write: if true;
+    }
+    
+    // Règles pour les autres collections (plus restrictives)
+    match /users/{userId} {
+      // Permettre seulement si l'utilisateur est connecté
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Règle par défaut pour toutes les autres collections
+    match /{document=**} {
+      // Permettre la lecture pour tous, écriture pour les utilisateurs connectés
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
+
+/*
+IMPORTANT: Ces règles sont très permissives et conviennent uniquement 
+pour le développement. En production, utilisez des règles plus strictes :
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /suppliers/{document} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && 
+        (request.auth.token.admin == true || 
+         request.auth.token.role == 'supplier_manager');
+    }
+    
+    match /products/{document} {
+      allow read: if true;
+      allow write: if request.auth != null &&
+        (request.auth.token.admin == true ||
+         request.auth.token.role == 'product_manager');
+    }
+  }
+}
+*/

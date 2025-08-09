@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // === RÈGLES TEMPORAIRES POUR LE DÉVELOPPEMENT ===
+    // ⚠️ Ces règles permettent l'accès libre pour corriger les problèmes ⚠️
+    
+    // Produits - Accès libre temporaire
+    match /produits/{productId} {
+      allow read, write, create, delete: if true;
+    }
+    
+    // Utilisateurs - Accès libre temporaire
+    match /users/{userId} {
+      allow read, write, create, delete: if true;
+    }
+    
+    // Autres collections - Accès libre temporaire
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
